@@ -1,0 +1,6 @@
+pytorch
+pandas
+requests
+matplotlib
+opencv-python
+tqdm
