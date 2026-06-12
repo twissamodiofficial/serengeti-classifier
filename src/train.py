@@ -154,8 +154,8 @@ def main():
 
             print(f"Saved best model with val_acc: {val_acc:.2f}%")
 
-        wandb.finish()
-        print(f"\nTraining complete. Best val acc: {best_val_acc:.2f}%")
+    wandb.finish()
+    print(f"\nTraining complete. Best val acc: {best_val_acc:.2f}%")
 
 
 if __name__ == '__main__':
