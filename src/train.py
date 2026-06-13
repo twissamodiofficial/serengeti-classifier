@@ -10,8 +10,11 @@ from tqdm import tqdm
 
 from dataset import SerengetiDataset, get_transforms
 
-def setup_model(num_classes, freeze_backbone=False):
-    model = models.resnet18(weights=models.ResNet18_Weights.DEFAULT)
+def setup_model(num_classes, model_name='resnet18', freeze_backbone=False):
+    if model_name == 'resnet18':
+        model = models.resnet18(weights=models.ResNet18_Weights.DEFAULT)
+    elif model_name == 'resnet50':
+        model = models.resnet50(weights=models.ResNet50_Weights.DEFAULT)
 
     if freeze_backbone:
         for param in model.parameters():
@@ -114,7 +117,11 @@ def main(cfg=None):
     print(f"Classes: {classes}")
     print(f"Train batches: {len(train_loader)}, Val batches: {len(val_loader)}")
 
-    model = setup_model(cfg['num_classes'], cfg.get('freeze_backbone', False))
+    model = setup_model(
+        cfg['num_classes'],
+        cfg.get('model_name', 'resnet18'),
+        cfg.get('freeze_backbone', False)
+    )
     model = model.to(device)
 
     criterion = nn.CrossEntropyLoss()
