@@ -85,7 +85,7 @@ echo "============================================================"
 echo "Starting training..."
 echo "============================================================"
 
-python src/train.py
+python src/run.py --config ${CONFIG:-src/config.py}
 
 EXIT_CODE=$?
 

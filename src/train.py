@@ -9,14 +9,15 @@ from pathlib import Path
 from tqdm import tqdm
 
 from dataset import SerengetiDataset, get_transforms
-from config import config
 
-def setup_model(num_classes):
+def setup_model(num_classes, freeze_backbone=False):
     model = models.resnet18(weights=models.ResNet18_Weights.DEFAULT)
 
-    in_features = model.fc.in_features
-    model.fc = nn.Linear(in_features, num_classes)
+    if freeze_backbone:
+        for param in model.parameters():
+            param.requires_grad = False
 
+    model.fc = nn.Linear(model.fc.in_features, num_classes)
     return model
 
 def setup_dataloaders(config):
@@ -96,34 +97,37 @@ def val_epoch(model, loader, criterion, device):
     epoch_acc = 100. * correct / total
     return epoch_loss, epoch_acc
     
-def main():
+def main(cfg=None):
+    if cfg is None:
+        from config import config as cfg
+
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     print(f"Using device: {device}")
 
     wandb.init(
-        project = config['wandb_project'],
-        name = config['wandb_run_name'],
-        config = config
+        project = cfg['wandb_project'],
+        name = cfg['wandb_run_name'],
+        config = cfg
     )
 
-    train_loader, val_loader, classes = setup_dataloaders(config)
+    train_loader, val_loader, classes = setup_dataloaders(cfg)
     print(f"Classes: {classes}")
     print(f"Train batches: {len(train_loader)}, Val batches: {len(val_loader)}")
 
-    model = setup_model(config['num_classes'])
+    model = setup_model(cfg['num_classes'], cfg.get('freeze_backbone', False))
     model = model.to(device)
 
     criterion = nn.CrossEntropyLoss()
-    optimizer = torch.optim.Adam(model.parameters(), lr=config['learning_rate'], weight_decay=config['weight_decay'])
+    optimizer = torch.optim.Adam(model.parameters(), lr=cfg['learning_rate'], weight_decay=cfg['weight_decay'])
 
-    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode='min', patience=config['scheduler_patience'], factor=config['scheduler_factor'])
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode='min', patience=cfg['scheduler_patience'], factor=cfg['scheduler_factor'])
 
-    checkpoint_dir = Path(config['checkpoint_dir'])
+    checkpoint_dir = Path(cfg['checkpoint_dir'])
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
     best_val_acc =0.0
 
-    for epoch in range(config['epochs']):
-        print(f"\nEpoch {epoch+1}/{config['epochs']}")
+    for epoch in range(cfg['epochs']):
+        print(f"\nEpoch {epoch+1}/{cfg['epochs']}")
 
         train_loss, train_acc = train_epoch(model, train_loader, criterion, optimizer, device)
         val_loss, val_acc = val_epoch(model, val_loader, criterion, device)

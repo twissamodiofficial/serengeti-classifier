@@ -13,7 +13,7 @@ config = {
     'scheduler_factor': 0.1,
     'model_name': 'resnet18',
     'pretrained': True,
-    'checkpoint_dir': 'checkpoints',
+    'checkpoint_dir': 'checkpoints/baseline',
     'wandb_project': 'serengeti-classifier',
     'wandb_run_name': 'resnet18-baseline',
 }
