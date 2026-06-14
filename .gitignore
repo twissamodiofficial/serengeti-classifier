@@ -2,3 +2,5 @@
 data/
 logs/
 .DS_Store
+*.pth
+__pycache__/
